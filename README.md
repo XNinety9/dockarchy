@@ -25,7 +25,7 @@ Site: **https://xninety9.github.io/dockarchy/**
 
 ## Requirements
 
-- Omarchy 4.x (the Quickshell-based `omarchy-shell`).
+- Omarchy 4.5 or later (the Quickshell-based `omarchy-shell`).
 - `docker` CLI and `jq` locally; `timeout` and `wl-copy` come with Omarchy.
 - Your user must be able to talk to the Docker socket directly. On Omarchy run
   `omarchy setup security sudoless-docker`, then log out and back in.
@@ -362,6 +362,8 @@ recreate the widget, but Qt keeps serving the previously compiled type, so run
 
 ## Changelog
 
+- **0.8.3** — the bar label keeps its text size on Omarchy 4.5, which fits a
+  button's whole `text` to the icon size; now requires Omarchy 4.5.
 - **0.8.2** — hardening pass, see [SECURITY.md](SECURITY.md): every spawned
   process runs under `bin/dockarchy-exec` with stdout/stderr ceilings;
   notification text is markup-escaped; clipboard copies avoid the shell;

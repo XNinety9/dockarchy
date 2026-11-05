@@ -351,7 +351,7 @@ Panel {
     function toggle(): void { root.toggle() }
     function refresh(): string { docker.refresh(); return "ok" }
     function status(): string { return docker.summaryText }
-    function version(): string { return "0.8.2" }
+    function version(): string { return "0.8.3" }
     function running(): string { return String(docker.counts.running) }
     function settings(): string { return JSON.stringify({ settings: root.settings, contexts: docker.contexts }) }
     function rows(): string {
@@ -418,10 +418,18 @@ Panel {
     bar: root.bar
     active: root.alarming
     activeColor: root.barWarning
-    text: root.barLabel !== "" && !vertical ? "󰡨 " + root.barLabel : "󰡨"
-    // Grow the slot to whatever the label paints instead of guessing per char.
-    slotSize: vertical ? Style.bar.iconSlot : Math.max(Style.bar.iconSlot, button.glyphPaintedWidth + Style.space(14))
+    text: "󰡨"
+    labelText: !vertical ? root.barLabel : ""
+    // The slot is fixed, so grow it to fit the label beside the icon.
+    slotSize: labelText === "" ? Style.bar.iconSlot
+      : Math.ceil(canvasSize + Style.space(4) + barLabelMetrics.advanceWidth + Style.space(14))
     tooltipText: docker.summaryText
+    TextMetrics {
+      id: barLabelMetrics
+      font.family: button.fontFamily
+      font.pixelSize: button.fontSize
+      text: button.labelText
+    }
     onPressed: function(buttonCode) {
       if (buttonCode === Qt.RightButton) docker.openLazydocker(null)
       else if (buttonCode === Qt.MiddleButton) docker.refresh()
