@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 
@@ -54,8 +55,8 @@ Panel {
     return next
   }
 
-  readonly property color foreground: bar ? bar.foreground : Color.foreground
-  readonly property color urgent: bar ? bar.urgent : Color.urgent
+  readonly property color foreground: bar ? bar.foreground : Commons.Color.foreground
+  readonly property color urgent: bar ? bar.urgent : Commons.Color.urgent
   readonly property color dim: Qt.darker(foreground, 1.55)
   // Attention colour for glyphs: the theme's urgent red is loud for "a host
   // did not answer", so blend it towards the text colour. Textual error
@@ -67,7 +68,7 @@ Panel {
     return Qt.rgba(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, 1)
   }
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
-  readonly property color hoverFill: bar ? Style.hoverFillFor(bar.foreground, Color.accent) : "transparent"
+  readonly property color hoverFill: bar ? Style.hoverFillFor(bar.foreground, Commons.Color.accent) : "transparent"
   readonly property string barFormat: docker.stringSetting("barFormat", "{running}")
   readonly property string barLabel: docker.everRefreshed && docker.installed ? Model.formatBar(barFormat, docker.countsWithUpdates) : ""
   readonly property int panelWidth: docker.intSetting("panelWidth", 700, 300, 1400)
@@ -76,7 +77,7 @@ Panel {
   readonly property color stripeFill: Util.alpha(foreground, 0.05)
   // Optional theme-accent tint for running containers, for themes where text
   // and dim are too close to tell apart at a glance.
-  readonly property color runningColor: docker.runningAccent ? Color.accent : foreground
+  readonly property color runningColor: docker.runningAccent ? Commons.Color.accent : foreground
   readonly property bool alarming: docker.everRefreshed && !docker.healthy
   readonly property color barIconColor: docker.installed && docker.counts.running > 0 ? barForeground : Qt.darker(barForeground, 1.55)
   readonly property bool filtering: query.trim() !== ""
@@ -351,7 +352,7 @@ Panel {
     function toggle(): void { root.toggle() }
     function refresh(): string { docker.refresh(); return "ok" }
     function status(): string { return docker.summaryText }
-    function version(): string { return "0.8.3" }
+    function version(): string { return "0.8.4" }
     function running(): string { return String(docker.counts.running) }
     function settings(): string { return JSON.stringify({ settings: root.settings, contexts: docker.contexts }) }
     function rows(): string {
@@ -420,16 +421,7 @@ Panel {
     activeColor: root.barWarning
     text: "󰡨"
     labelText: !vertical ? root.barLabel : ""
-    // The slot is fixed, so grow it to fit the label beside the icon.
-    slotSize: labelText === "" ? Style.bar.iconSlot
-      : Math.ceil(canvasSize + Style.space(4) + barLabelMetrics.advanceWidth + Style.space(14))
     tooltipText: docker.summaryText
-    TextMetrics {
-      id: barLabelMetrics
-      font.family: button.fontFamily
-      font.pixelSize: button.fontSize
-      text: button.labelText
-    }
     onPressed: function(buttonCode) {
       if (buttonCode === Qt.RightButton) docker.openLazydocker(null)
       else if (buttonCode === Qt.MiddleButton) docker.refresh()
@@ -1000,7 +992,7 @@ Panel {
         iconText: "󰚰"
         tooltipText: "Pull newer images & recreate (p)"
         visible: groupRow.hasUpdate && groupRow.group && groupRow.group.workingDir !== ""
-        foreground: Color.accent
+        foreground: Commons.Color.accent
         fontFamily: root.fontFamily
         Layout.alignment: Qt.AlignVCenter
         onClicked: root.requestPull({ kind: "group", host: groupRow.host, group: groupRow.group, key: groupRow.key })
@@ -1148,7 +1140,7 @@ Panel {
         else if (root.opened && !root.confirmOpen) Qt.callLater(function() { keyCatcher.forceActiveFocus() })
       }
       background: BorderSurface {
-        color: Color.background
+        color: Commons.Color.background
         borderSpec: Border.flat(root.dim, 1)
         radius: Style.cornerRadius
       }
@@ -1240,7 +1232,7 @@ Panel {
             anchors.leftMargin: Style.space(6)
             anchors.verticalCenter: nameText.verticalCenter
             text: "󰚰"
-            color: Color.accent
+            color: Commons.Color.accent
             font.family: root.fontFamily
             font.pixelSize: Style.font.icon
 

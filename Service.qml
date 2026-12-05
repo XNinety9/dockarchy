@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import "Model.js" as Model
 
 // Talks to the docker CLI. Every host — local socket or a remote daemon over
@@ -83,18 +84,18 @@ Item {
 
   function renderIcons() {
     if (iconProcess.running) { iconRenderRetry.restart(); return }
-    var fg = Color.foreground
-    var urgent = Color.urgent
+    var fg = Commons.Color.foreground
+    var urgent = Commons.Color.urgent
     var warn = Qt.rgba(fg.r + (urgent.r - fg.r) * 0.55, fg.g + (urgent.g - fg.g) * 0.55, fg.b + (urgent.b - fg.b) * 0.55, 1)
     iconProcess.command = [pluginDir + "/assets/render-icons", "--out", iconDir,
-      "--fg", hexColor(fg), "--warn", hexColor(warn), "--ok", hexColor(Color.accent)]
+      "--fg", hexColor(fg), "--warn", hexColor(warn), "--ok", hexColor(Commons.Color.accent)]
     iconProcess.running = true
   }
 
   Component.onCompleted: renderIcons()
 
   Connections {
-    target: Color
+    target: Commons.Color
     function onForegroundChanged() { iconRenderRetry.restart() }
     function onAccentChanged() { iconRenderRetry.restart() }
   }
