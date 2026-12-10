@@ -29,6 +29,7 @@ Panel {
   readonly property var collapsedGroups: docker.listSetting("collapsedGroups")
   readonly property var collapsedHosts: docker.listSetting("collapsedHosts")
   readonly property var hideStoppedHosts: docker.listSetting("hideStoppedHosts")
+  readonly property var mutedHosts: docker.mutedHosts
   readonly property string sortBy: docker.stringSetting("sortBy", "State")
 
   // Merge a patch into the widget's settings entry through the shell, which
@@ -198,6 +199,11 @@ Panel {
     persist({ hideStoppedHosts: listToggle(hideStoppedHosts, host.name) })
   }
 
+  function toggleMuted(host) {
+    if (!host) return
+    persist({ mutedHosts: listToggle(mutedHosts, host.name) })
+  }
+
   function cycleSort() {
     persist({ sortBy: Model.nextSortMode(sortBy) })
   }
@@ -289,7 +295,7 @@ Panel {
     if (searchField && searchField.activeFocus) return "type to filter · ↑/↓ move · ⏎ back to list · Esc clear"
     var row = selected
     var sort = " · t sort: " + sortBy
-    if (row && row.kind === "host") return "j/k move · ⏎ fold host · h hide/show stopped · L lazydocker · / search" + sort
+    if (row && row.kind === "host") return "j/k move · ⏎ fold host · h hide/show stopped · n mute · L lazydocker · / search" + sort
     if (row && row.kind === "group") return "j/k move · ⏎ fold · u up · d down · r restart · l logs · p pull & recreate · z fold all · / search" + sort
     return "j/k move · ⏎ start/stop · l logs · s shell · r restart · o open port · p pull · m menu · x kill/remove · / search" + sort
   }
@@ -352,7 +358,7 @@ Panel {
     function toggle(): void { root.toggle() }
     function refresh(): string { docker.refresh(); return "ok" }
     function status(): string { return docker.summaryText }
-    function version(): string { return "0.8.4" }
+    function version(): string { return "0.8.5" }
     function running(): string { return String(docker.counts.running) }
     function settings(): string { return JSON.stringify({ settings: root.settings, contexts: docker.contexts }) }
     function rows(): string {
@@ -464,6 +470,7 @@ Panel {
         else if (t === "z") root.setAllCollapsed(root.collapsedGroups.length === 0)
         else if (t === "t") root.cycleSort()
         else if (t === "h" && row) root.toggleHideStopped(row.host)
+        else if (t === "n" && row) root.toggleMuted(row.host)
         else if (t === "o") root.openFirstPort(row)
         else if (t === "m") root.openMenu(row)
         else if (t === "i" && row && row.kind === "container") docker.openInspect(row.host, row.container)
@@ -805,6 +812,7 @@ Panel {
     readonly property int flatIndex: key !== "" ? root.rowIndexOf(key) : -1
     readonly property bool folded: view && view.collapsed
     readonly property bool hidingStopped: view && view.hideStopped
+    readonly property bool muted: host ? root.mutedHosts.indexOf(host.name) !== -1 : false
 
     hasCursor: root.cursorActive && root.cursorIndex === flatIndex && flatIndex >= 0
     foreground: root.foreground
@@ -885,6 +893,16 @@ Panel {
         font.family: root.fontFamily
         font.pixelSize: Style.font.caption
         Layout.alignment: Qt.AlignVCenter
+      }
+
+      PanelActionButton {
+        iconText: hostRow.muted ? "󰂛" : "󰂚"
+        tooltipText: hostRow.muted ? "Unmute notifications for this host (n)" : "Mute notifications for this host (n)"
+        foreground: root.foreground
+        fontFamily: root.fontFamily
+        opacity: hostRow.muted ? 1 : 0.6
+        visible: hostRow.host && !root.filtering
+        onClicked: root.toggleMuted(hostRow.host)
       }
 
       PanelActionButton {

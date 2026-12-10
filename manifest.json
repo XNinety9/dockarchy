@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "x99.dockarchy",
   "name": "Dockarchy",
-  "version": "0.8.4",
+  "version": "0.8.5",
   "author": "XNinety9",
   "license": "WTFPL",
   "description": "Docker and Podman container status for local and remote (ssh) hosts in the Omarchy bar: CPU/memory sparklines, Compose projects, start/stop/restart, logs, shell, image updates and notifications.",
@@ -30,6 +30,8 @@
       "alternateRows": false,
       "groupByProject": true,
       "notifications": "Problems",
+      "notificationTimeoutSec": 0,
+      "mutedHosts": [],
       "sortBy": "State",
       "showSparklines": true,
       "runningAccent": false,
@@ -157,6 +159,16 @@
         ],
         "defaultValue": "Problems",
         "description": "Notify when a container turns unhealthy or stops on its own, or a host stops answering. Recoveries are the way back."
+      },
+      {
+        "key": "notificationTimeoutSec",
+        "type": "integer",
+        "label": "Notification duration (seconds)",
+        "min": 0,
+        "max": 30,
+        "step": 1,
+        "defaultValue": 0,
+        "description": "0 = problems stay until you dismiss them (sent as critical). Any other value sends them as normal so they go away by themselves; Omarchy shows a normal notification for at least 8 s and at most 30 s."
       },
       {
         "key": "updateCheckHours",

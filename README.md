@@ -155,6 +155,7 @@ confirmation.
 | `x`       | Kill (running) / remove (stopped), after confirming | —                  | —                        |
 | `c`       | Copy the container name               | —                                | —                        |
 | `h`       | Hide / show stopped containers of this host | same                       | same                     |
+| `n`       | Mute / unmute notifications for this host | same                         | same                     |
 | `z`       | Fold / unfold every project           | same                             | same                     |
 | `t`       | Cycle sort: State → Name → CPU → Memory | same                           | same                     |
 | `/`       | Search                                | Search                           | Search                   |
@@ -186,6 +187,14 @@ notification when:
 Set `notifications` to `Problems and recoveries` to also hear when a container
 is healthy or running again, or a host is back. Health flaps are debounced
 (2 min per container), stops 20 s. `Off` disables it.
+
+Problems are sent as *critical*, which Omarchy keeps on screen until you
+dismiss them. Set `notificationTimeoutSec` to have them go away by themselves:
+they are then sent as normal notifications, which Omarchy shows for 8 to 30 s.
+
+To silence one host, press `n` on its row in the panel (or click the bell next
+to its name); `n` again unmutes it. A muted host is still polled and shown, it
+just never notifies. The list is kept in `mutedHosts`.
 
 The icon is the Nerd Font whale with an alert or check badge, rendered by
 `assets/render-icons` (ImageMagick) into `~/.cache/dockarchy/` in your current
@@ -242,6 +251,8 @@ them there, in the shell's settings UI, or with
 | `sortBy`             | `State`     | `State` (running first, then name), `Name`, `CPU` or `Memory` (hungriest first). `t` cycles it. |
 | `collapsedHosts`, `collapsedGroups`, `hideStoppedHosts` | *(empty)* | Comma-separated lists written by the panel itself as you fold or hide things. |
 | `notifications`      | `Problems`  | `Off`, `Problems`, or `Problems and recoveries` — see Notifications above. |
+| `notificationTimeoutSec` | `0`     | Seconds a notification stays on screen (Omarchy clamps to 8–30 s); `0` keeps problems until dismissed. |
+| `mutedHosts`         | *(none)*    | Hosts that never notify, comma-separated. `n` on a host row toggles it. |
 | `updateCheckHours`   | `6`         | Hours between registry checks for newer images; `0` disables. |
 | `barFormat`          | `{running}` | Label next to the whale (see below). Empty = icon only.            |
 | `panelWidth`         | `700`       | Popup width in px (300–1400).                                      |
@@ -362,6 +373,10 @@ recreate the widget, but Qt keeps serving the previously compiled type, so run
 
 ## Changelog
 
+- **0.8.5** — `notificationTimeoutSec` lets notifications go away by
+  themselves (problems are then sent as normal instead of critical, which
+  Omarchy keeps until dismissed); `mutedHosts`, toggled with `n` or the bell
+  on a host row, silences a host's notifications.
 - **0.8.4** — Omarchy 4.6 widens a bar button for its label itself, so the
   plugin no longer adds the label's width a second time (the widget took twice
   the room it needed); theme colours go through `Commons.Color`, as bare

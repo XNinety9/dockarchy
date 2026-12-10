@@ -651,6 +651,26 @@ function diffSnapshots(prev, next, touched) {
   return events
 }
 
+// Events left once muted hosts are dropped. A muted host stays polled and
+// shown; it just never notifies, problems and recoveries alike.
+function unmutedEvents(events, mutedHosts) {
+  var muted = mutedHosts || []
+  var out = []
+  for (var i = 0; i < (events || []).length; i++)
+    if (muted.indexOf(events[i].host) === -1) out.push(events[i])
+  return out
+}
+
+// Urgency and expiry for notify-send. Omarchy's daemon keeps a critical
+// notification until it is dismissed and ignores its timeout, so a problem is
+// only critical when no timeout is set; with one it goes out as normal, and
+// the daemon shows it between 8 s and 30 s.
+function notifyLifetime(kind, timeoutSec) {
+  var sec = Math.max(0, Math.round(Number(timeoutSec) || 0))
+  if (sec === 0) return { urgency: kind === "problem" ? "critical" : "normal", expireMs: -1 }
+  return { urgency: "normal", expireMs: sec * 1000 }
+}
+
 // ---- image updates ----------------------------------------------------------
 
 // dockarchy-updates output -> {byKey: {"host/ref": entry}, count, checkedAt, errors: {host: msg}}
@@ -729,6 +749,7 @@ if (typeof module !== "undefined") {
     metricCurrent: metricCurrent, metricLabel: metricLabel, windowText: windowText,
     parseUpdates: parseUpdates,
     matchesQuery: matchesQuery, filterContainers: filterContainers, groupContainers: groupContainers, groupKey: groupKey, groupSummary: groupSummary,
-    sshArgv: sshArgv, shellQuote: shellQuote, snapshot: snapshot, diffSnapshots: diffSnapshots, escapeMarkup: escapeMarkup
+    sshArgv: sshArgv, shellQuote: shellQuote, snapshot: snapshot, diffSnapshots: diffSnapshots, escapeMarkup: escapeMarkup,
+    unmutedEvents: unmutedEvents, notifyLifetime: notifyLifetime
   }
 }

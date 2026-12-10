@@ -55,6 +55,10 @@ Item {
   property var history: ({})
   // "Off" | "Problems" | "Problems and recoveries"
   readonly property string notifications: stringSetting("notifications", "Problems")
+  // Seconds a notification stays on screen; 0 = problems stay until dismissed.
+  readonly property int notificationTimeoutSec: intSetting("notificationTimeoutSec", 0, 0, 30)
+  // Hosts that never notify (still polled and shown).
+  readonly property var mutedHosts: listSetting("mutedHosts")
   readonly property var contexts: listSetting("contexts")
   // "local" and/or "[user@]host[:port]" entries polled with podman.
   readonly property var podmanHosts: listSetting("podmanHosts")
@@ -246,6 +250,7 @@ Item {
     var kept = {}
     for (var k in _notified) if (now - _notified[k] < 130000) kept[k] = _notified[k]
     _notified = kept
+    events = Model.unmutedEvents(events, mutedHosts)
     for (var i = 0; i < events.length; i++) {
       var e = events[i]
       if (e.kind === "recovery" && notifications !== "Problems and recoveries") continue
@@ -254,7 +259,8 @@ Item {
       var quiet = (e.type === "unhealthy" || e.type === "healthy") ? 120000 : 20000
       if (_notified[dedupe] && now - _notified[dedupe] < quiet) continue
       _notified[dedupe] = now
-      Quickshell.execDetached(["notify-send", "-a", "Dockarchy", "-u", e.kind === "problem" ? "critical" : "normal",
+      var life = Model.notifyLifetime(e.kind, notificationTimeoutSec)
+      Quickshell.execDetached(["notify-send", "-a", "Dockarchy", "-u", life.urgency, "-t", String(life.expireMs),
         "-i", e.kind === "problem" ? iconProblem : iconRecovery,
         "-h", "string:x-canonical-private-synchronous:dockarchy-" + dedupe,
         Model.escapeMarkup(e.title), Model.escapeMarkup(e.body || "")])

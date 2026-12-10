@@ -272,6 +272,24 @@ test("notification text cannot inject markup", () => {
   assert.equal(Model.escapeMarkup(null), "");
 });
 
+test("muted hosts never notify", () => {
+  const events = [
+    { kind: "problem", type: "host-down", host: "nas" },
+    { kind: "problem", type: "stopped", key: "web/1", host: "web" },
+    { kind: "recovery", type: "host-up", host: "nas" },
+  ];
+  assert.deepEqual(Model.unmutedEvents(events, ["nas"]).map((e) => e.host), ["web"]);
+  assert.equal(Model.unmutedEvents(events, []).length, 3);
+  assert.equal(Model.unmutedEvents(events, undefined).length, 3);
+});
+
+test("notification lifetime: critical only when no timeout is set", () => {
+  assert.deepEqual(Model.notifyLifetime("problem", 0), { urgency: "critical", expireMs: -1 });
+  assert.deepEqual(Model.notifyLifetime("recovery", 0), { urgency: "normal", expireMs: -1 });
+  assert.deepEqual(Model.notifyLifetime("problem", 12), { urgency: "normal", expireMs: 12000 });
+  assert.deepEqual(Model.notifyLifetime("problem", "x"), { urgency: "critical", expireMs: -1 });
+});
+
 test("glyphs", () => {
   assert.equal(Model.stateGlyph({ running: true, state: "running", health: "" }), "󰐊");
   assert.equal(Model.stateGlyph({ running: true, state: "running", health: "unhealthy" }), "󰀦");
